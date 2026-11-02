@@ -1028,7 +1028,7 @@ function drawFlow(run) {
   });
 }
 
-/* ---------- game: show the rune, trace it, on to the next ---------- */
+/* ---------- game: show the rune, trace it, wait for the next choice ---------- */
 function startShape(level) {
   S.level = level;
   S.wrong = 0;
@@ -1172,7 +1172,17 @@ async function finishShape() {
   el.channel.classList.add("gone");
   await wait(3000);
   if (run !== S.run) return;
-  if (S.level + 1 < LEVELS.length) startShape(S.level + 1); else showFinal();
+  if (boundResults().length === LEVELS.length) showFinal(); else awaitChoice();
+}
+
+// The rune is done: the plate goes dark and nothing starts until a rune is picked from the rail.
+function awaitChoice() {
+  S.phase = "idle";
+  clearBoard();
+  writeInfernal(el.runeName, "");
+  setStatus("");
+  updatePanel();
+  applyLevel(1.2);
 }
 
 function saveProgress() {
